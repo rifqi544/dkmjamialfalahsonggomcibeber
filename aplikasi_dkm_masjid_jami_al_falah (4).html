@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DKM Masjid Jami' Al-Falah — Songgom, Cibeber</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Amiri -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        arabic: ['Amiri', 'serif'],
+                    },
+                    colors: {
+                        emerald: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            200: '#a7f3d0',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                            950: '#022c22',
+                        },
+                        gold: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            200: '#fde68a',
+                            400: '#fbbf24',
+                            500: '#d97706',
+                            600: '#b45309',
+                        },
+                        cream: '#f8fafc',
+                        warm: '#fefce8',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Kustomisasi Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Pola Geometris Islami Halus */
+        .islamic-pattern {
+            background-color: #064e3b;
+            background-image: radial-gradient(rgba(217, 119, 6, 0.2) 1.2px, transparent 1.2px),
+                              radial-gradient(rgba(255, 255, 255, 0.08) 1.2px, #064e3b 1.2px);
+            background-size: 28px 28px;
+            background-position: 0 0, 14px 14px;
+        }
+
+        /* Animasi Perpindahan Tab */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.25s ease-out;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-cream text-slate-800 antialiased min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Container Toast Notifikasi -->
+    <div id="toast-container" class="fixed top-4 right-4 z-[80] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header Mobile -->
+    <header class="lg:hidden bg-emerald-900 text-white sticky top-0 z-40 shadow-md px-4 py-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-gold-500/20 border border-gold-400/40 flex items-center justify-center text-gold-400 shrink-0">
+                <i data-lucide="moon-star" class="w-5 h-5"></i>
+            </div>
+            <div class="min-w-0">
+                <h1 class="font-bold text-sm leading-tight truncate">Masjid Jami' Al-Falah</h1>
+                <p id="mobile-sync-text" class="text-[11px] text-emerald-200 truncate">Memuat data terbaru...</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="syncAllSheets(true)" class="p-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-gold-400 transition" title="Perbarui Data" aria-label="Perbarui Data">
+                <i data-lucide="refresh-cw" class="w-4 h-4 sync-icon"></i>
+            </button>
+            <button id="mobile-menu-btn" class="p-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 transition" aria-label="Buka Menu">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Overlay Sidebar Mobile -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden backdrop-blur-sm"></div>
+
+    <!-- Sidebar Navigasi -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-emerald-950 text-white flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-xl lg:shadow-none shrink-0">
+        <!-- Brand -->
+        <div class="p-6 border-b border-emerald-900/80 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-emerald-950 shadow-lg shrink-0">
+                    <i data-lucide="moon-star" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <p class="text-[10px] uppercase tracking-widest text-gold-400 font-semibold">DKM Masjid Jami'</p>
+                    <h1 class="font-bold text-base leading-tight">Al-Falah</h1>
+                    <p class="text-xs text-emerald-300">Songgom - Cibeber</p>
+                </div>
+            </div>
+            <button id="close-sidebar-btn" class="lg:hidden p-1.5 rounded-lg text-emerald-300 hover:text-white hover:bg-emerald-900">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+
+        <!-- Status Koneksi Data -->
+        <div class="px-4 pt-4">
+            <div class="rounded-2xl px-3.5 py-2.5 text-xs bg-emerald-900/70 border border-emerald-800/80 space-y-1">
+                <div class="flex items-center gap-2">
+                    <span id="connection-dot" class="w-2 h-2 rounded-full bg-gold-400 shrink-0"></span>
+                    <span id="connection-status-text" class="text-emerald-100 font-semibold truncate">Memuat data...</span>
+                </div>
+                <p id="last-updated-sidebar" class="text-[10px] text-emerald-300/90 pl-4">Update terakhir: -</p>
+            </div>
+        </div>
+
+        <!-- Menu Navigasi -->
+        <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto">
+            <button data-tab="beranda" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-emerald-800/90 text-white border border-emerald-700/60 shadow-sm">
+                <i data-lucide="layout-dashboard" class="w-5 h-5 text-gold-400"></i>
+                <span>Beranda</span>
+            </button>
+            <button data-tab="keuangan" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-emerald-200 hover:bg-emerald-900/70 hover:text-white transition-all border border-transparent">
+                <i data-lucide="wallet" class="w-5 h-5"></i>
+                <span>Keuangan & Kas</span>
+            </button>
+            <button data-tab="kegiatan" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-emerald-200 hover:bg-emerald-900/70 hover:text-white transition-all border border-transparent">
+                <i data-lucide="calendar-days" class="w-5 h-5"></i>
+                <span>Jadwal Jumat & Pengajian</span>
+            </button>
+            <button data-tab="pengurus" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-emerald-200 hover:bg-emerald-900/70 hover:text-white transition-all border border-transparent">
+                <i data-lucide="users" class="w-5 h-5"></i>
+                <span>Pengurus & Info DKM</span>
+            </button>
+        </nav>
+
+        <!-- Tombol Sinkronisasi -->
+        <div class="p-4 border-t border-emerald-900/80 space-y-2.5">
+            <button onclick="syncAllSheets(true)" class="w-full py-2.5 px-4 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm border border-emerald-700 flex items-center justify-center gap-2">
+                <i data-lucide="refresh-cw" class="w-4 h-4 text-gold-400 sync-icon"></i>
+                <span>Perbarui Data</span>
+            </button>
+            <p class="font-arabic text-center text-base text-gold-400/90 pt-1">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+        </div>
+    </aside>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+
+        <!-- Bar Status Sinkronisasi (Desktop) -->
+        <div class="hidden lg:flex items-center justify-between gap-4 mb-6 bg-white border border-slate-100 rounded-2xl px-5 py-3 shadow-sm">
+            <div class="flex items-center gap-3 text-xs">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-bold bg-emerald-50 text-emerald-800 border border-emerald-100">
+                    <i data-lucide="radio" class="w-3.5 h-3.5 text-emerald-600"></i> Papan Informasi Digital
+                </span>
+                <span id="header-sync-status" class="text-slate-500">Memuat data terbaru...</span>
+            </div>
+            <button onclick="syncAllSheets(true)" class="px-4 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5 sync-icon"></i>
+                <span>Refresh Data</span>
+            </button>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: BERANDA                                            -->
+        <!-- ========================================================= -->
+        <section id="tab-beranda" class="tab-content active space-y-6">
+            <!-- Hero Banner -->
+            <div class="islamic-pattern rounded-3xl p-6 sm:p-8 text-white shadow-lg relative overflow-hidden">
+                <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div class="space-y-3 max-w-2xl">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-gold-200 text-xs font-semibold backdrop-blur-sm">
+                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-gold-400"></i> Songgom - Cibeber, Cianjur
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/20 border border-gold-400/30 text-gold-200 text-xs font-semibold">
+                                <i data-lucide="badge-check" class="w-3.5 h-3.5 text-gold-400"></i> No. ID: 01.4.13.03.03.000063
+                            </span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold leading-tight">
+                            Masjid Jami' Al-Falah
+                        </h2>
+                        <p class="text-emerald-100 text-sm sm:text-base leading-relaxed">
+                            Portal informasi resmi DKM Masjid Jami' Al-Falah untuk transparansi keuangan kas, jadwal sholat, petugas Jumat, dan pengajian rutinan Senin malam Selasa.
+                        </p>
+                    </div>
+
+                    <!-- Jam Digital & Hitung Mundur Sholat -->
+                    <div class="bg-white/10 border border-white/15 backdrop-blur-md rounded-2xl p-5 min-w-[230px] text-center shrink-0">
+                        <p id="live-date" class="text-xs text-emerald-100 font-medium mb-1">-</p>
+                        <p id="live-clock" class="text-3xl sm:text-4xl font-extrabold tracking-wider tabular-nums text-gold-400">00:00:00</p>
+                        <div class="mt-3 pt-3 border-t border-white/15">
+                            <p class="text-[11px] text-emerald-200 uppercase tracking-wider">Menuju <strong id="next-prayer-name" class="text-white">-</strong></p>
+                            <p id="next-prayer-countdown" class="text-lg font-bold tabular-nums text-white mt-0.5">00:00:00</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Jadwal Sholat 5 Waktu -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-100">
+                <div class="flex items-center justify-between gap-2 mb-4">
+                    <h3 class="font-bold text-slate-800 flex items-center gap-2 text-base">
+                        <i data-lucide="clock" class="w-5 h-5 text-emerald-700"></i>
+                        Jadwal Sholat Hari Ini
+                    </h3>
+                    <span class="text-xs text-slate-400 font-medium">Waktu Indonesia Barat (WIB)</span>
+                </div>
+                <div id="prayer-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3"></div>
+            </div>
+
+            <!-- Ringkasan Kas Cepat -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-emerald-900 text-white rounded-3xl p-5 shadow-sm flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs text-emerald-200 uppercase tracking-wider font-semibold">Saldo Akhir Kas</p>
+                        <div class="p-2 rounded-xl bg-white/10 text-gold-400">
+                            <i data-lucide="wallet" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <p id="dash-saldo" class="text-2xl font-extrabold mt-2 tabular-nums text-gold-400">Rp 0</p>
+                </div>
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Total Pemasukan</p>
+                        <div class="p-2 rounded-xl bg-emerald-50 text-emerald-700">
+                            <i data-lucide="arrow-down-left" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <p id="dash-pemasukan" class="text-2xl font-extrabold mt-2 tabular-nums text-emerald-700">Rp 0</p>
+                </div>
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 flex flex-col justify-between">
+                    <div class="flex items-center justify-between">
+                        <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Total Pengeluaran</p>
+                        <div class="p-2 rounded-xl bg-rose-50 text-rose-600">
+                            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                    <p id="dash-pengeluaran" class="text-2xl font-extrabold mt-2 tabular-nums text-rose-600">Rp 0</p>
+                </div>
+            </div>
+
+            <!-- Highlight Petugas Jumat & Pengajian Terdekat -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex flex-col gap-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800 flex items-center gap-2 text-base">
+                            <i data-lucide="sparkles" class="w-5 h-5 text-emerald-700"></i>
+                            Petugas Jumat Terdekat
+                        </h3>
+                        <button onclick="switchTab('kegiatan')" class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 transition">Lihat Semua &rarr;</button>
+                    </div>
+                    <div id="dash-jumat-highlight" class="flex-1"></div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex flex-col gap-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-slate-800 flex items-center gap-2 text-base">
+                            <i data-lucide="book-open" class="w-5 h-5 text-gold-600"></i>
+                            Pengajian Senin Malam Selasa
+                        </h3>
+                        <button onclick="switchTab('kegiatan')" class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 transition">Lihat Semua &rarr;</button>
+                    </div>
+                    <div id="dash-pengajian-highlight" class="flex-1"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: KEUANGAN & KAS (READ-ONLY)                         -->
+        <!-- ========================================================= -->
+        <section id="tab-keuangan" class="tab-content space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-slate-800">Keuangan & Kas Masjid</h2>
+                    <p class="text-sm text-slate-500">Laporan pemasukan & pengeluaran resmi DKM Masjid Jami' Al-Falah.</p>
+                </div>
+                <button onclick="syncAllSheets(true)" class="self-start md:self-auto px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-emerald-50 text-emerald-800 text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                    <i data-lucide="refresh-cw" class="w-4 h-4 sync-icon"></i> Refresh Kas
+                </button>
+            </div>
+
+            <!-- Ringkasan Kartu Kas -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-emerald-900 text-white rounded-3xl p-5 shadow-sm">
+                    <p class="text-xs text-emerald-200 uppercase tracking-wider">Saldo Akhir Kas</p>
+                    <p id="keu-saldo-total" class="text-2xl font-extrabold mt-1 tabular-nums text-gold-400">Rp 0</p>
+                    <p id="keu-source-label" class="text-[11px] text-emerald-200 mt-1.5">Memuat sumber data...</p>
+                </div>
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+                    <p class="text-xs text-slate-500 uppercase tracking-wider">Total Pemasukan</p>
+                    <p id="keu-total-masuk" class="text-2xl font-extrabold mt-1 tabular-nums text-emerald-700">Rp 0</p>
+                </div>
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+                    <p class="text-xs text-slate-500 uppercase tracking-wider">Total Pengeluaran</p>
+                    <p id="keu-total-keluar" class="text-2xl font-extrabold mt-1 tabular-nums text-rose-600">Rp 0</p>
+                </div>
+            </div>
+
+            <!-- Grafik Perbandingan -->
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+                <h3 class="font-bold text-slate-800 text-sm mb-4">Grafik Perbandingan Pemasukan vs Pengeluaran</h3>
+                <div class="h-56 sm:h-64 relative">
+                    <canvas id="finance-chart"></canvas>
+                </div>
+            </div>
+
+            <!-- Tabel Transaksi -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col gap-3">
+                    <div class="flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+                            <button data-filter="semua" class="tx-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-800 shadow-sm transition">Semua</button>
+                            <button data-filter="Pemasukan" class="tx-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Pemasukan</button>
+                            <button data-filter="Pengeluaran" class="tx-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">Pengeluaran</button>
+                        </div>
+                        <select id="tx-category-filter" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                            <option value="semua">Semua Kategori</option>
+                        </select>
+                    </div>
+                    <div class="relative w-full">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="tx-search" placeholder="Cari keterangan atau kategori transaksi..." class="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50/80 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-100">
+                                <th class="py-3.5 px-4 font-semibold">Tanggal</th>
+                                <th class="py-3.5 px-4 font-semibold">Keterangan & Kategori</th>
+                                <th class="py-3.5 px-4 font-semibold text-right">Nominal</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tx-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+                <div id="tx-empty-state" class="hidden py-10 text-center text-slate-400 text-sm">
+                    Tidak ada transaksi yang sesuai filter.
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: JADWAL JUMAT & PENGAJIAN RUTIN (READ-ONLY)         -->
+        <!-- ========================================================= -->
+        <section id="tab-kegiatan" class="tab-content space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-slate-800">Jadwal Jumat & Pengajian Rutin</h2>
+                    <p class="text-sm text-slate-500">Daftar petugas sholat Jumat dan pengajian rutinan Senin malam Selasa.</p>
+                </div>
+                <button onclick="syncAllSheets(true)" class="self-start md:self-auto px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-emerald-50 text-emerald-800 text-xs font-bold transition flex items-center gap-1.5 shadow-sm">
+                    <i data-lucide="refresh-cw" class="w-4 h-4 sync-icon"></i> Refresh Jadwal
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                <!-- KOLOM 1: JADWAL PETUGAS JUMAT -->
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-emerald-900 flex items-center gap-2 text-base">
+                            <i data-lucide="sparkles" class="w-5 h-5 text-emerald-700"></i>
+                            Jadwal Petugas Jumat
+                        </h3>
+                        <span id="jumat-source-badge" class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Memuat...</span>
+                    </div>
+                    <div id="list-jumat" class="space-y-3"></div>
+                </div>
+
+                <!-- KOLOM 2: PENGAJIAN RUTINAN SENIN MALAM SELASA -->
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-emerald-900 flex items-center gap-2 text-base">
+                            <i data-lucide="book-open" class="w-5 h-5 text-gold-600"></i>
+                            Pengajian Senin Malam Selasa
+                        </h3>
+                        <span id="pengajian-source-badge" class="text-[10px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Memuat...</span>
+                    </div>
+                    <div id="list-pengajian" class="space-y-3"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 4: PENGURUS & INFO DKM                                -->
+        <!-- ========================================================= -->
+        <section id="tab-pengurus" class="tab-content space-y-6">
+            <div>
+                <h2 class="text-2xl font-extrabold text-slate-800">Pengurus & Info DKM</h2>
+                <p class="text-sm text-slate-500">Identitas resmi masjid, struktur kepengurusan, dan rekening donasi/infaq.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Rekening Donasi & Identitas Resmi -->
+                <div class="islamic-pattern rounded-3xl p-6 text-white shadow-md flex flex-col justify-between gap-5">
+                    <div>
+                        <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-gold-200 text-xs font-semibold mb-3">
+                            Rekening Resmi Infaq & Sedekah
+                        </span>
+                        <p class="text-emerald-100 text-sm">Bank Syariah Indonesia (BSI)</p>
+                        <div class="flex flex-wrap items-center justify-between gap-3 mt-1">
+                            <span id="norek-text" class="text-2xl sm:text-3xl font-extrabold tracking-wider text-gold-400 tabular-nums">7123 4567 8901</span>
+                            <button id="copy-norek-btn" class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold flex items-center gap-1.5 transition shrink-0">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                                Salin Nomor
+                            </button>
+                        </div>
+                        <p class="text-xs text-emerald-200 mt-1">a.n. DKM Masjid Jami' Al-Falah Songgom</p>
+                    </div>
+                    <div class="border-t border-white/15 pt-4 space-y-2.5 text-xs text-emerald-100">
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-white/10 border border-white/15 rounded-2xl px-3.5 py-2.5">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="badge-check" class="w-4 h-4 text-gold-400 shrink-0"></i>
+                                <span>No. ID Masjid: <strong id="noid-text" class="text-gold-200 tracking-wider tabular-nums">01.4.13.03.03.000063</strong></span>
+                            </div>
+                            <button id="copy-noid-btn" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[11px] font-bold flex items-center gap-1.5 transition shrink-0">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                Salin No. ID
+                            </button>
+                        </div>
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <span class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4 text-gold-400"></i> Kp. Songgom, Kec. Cibeber, Kab. Cianjur</span>
+                            <span class="flex items-center gap-1.5"><i data-lucide="phone" class="w-4 h-4 text-gold-400"></i> 0812-2233-4455</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Catatan Sumber Data -->
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-2.5 mb-3">
+                            <div class="p-2.5 bg-emerald-50 text-emerald-800 rounded-2xl">
+                                <i data-lucide="info" class="w-5 h-5"></i>
+                            </div>
+                            <h3 class="font-bold text-slate-800">Informasi Pembaruan Data</h3>
+                        </div>
+                        <p class="text-sm text-slate-600 leading-relaxed">
+                            Seluruh laporan keuangan kas, jadwal petugas Jumat, dan jadwal pengajian rutinan Senin malam Selasa di aplikasi ini bersifat <strong>transparan (read-only)</strong> bagi seluruh jamaah.
+                        </p>
+                        <div class="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
+                            <p class="font-bold text-emerald-900 mb-1 flex items-center gap-1.5">
+                                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-700"></i>
+                                Pengelolaan Data oleh Pengurus DKM
+                            </p>
+                            Data kas dan jadwal dikelola serta diperbarui secara berkala oleh Pengurus DKM Masjid Jami' Al-Falah Songgom-Cibeber.
+                        </div>
+                    </div>
+                    <p id="last-updated-info" class="text-[11px] text-slate-400">Pembaruan terakhir: -</p>
+                </div>
+            </div>
+
+            <!-- Struktur Pengurus -->
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+                <h3 class="font-bold text-slate-800 mb-5 flex items-center gap-2">
+                    <i data-lucide="users" class="w-5 h-5 text-emerald-700"></i>
+                    Struktur Pengurus DKM Masjid Jami' Al-Falah Songgom-Cibeber
+                </h3>
+                <div id="pengurus-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+        </section>
+
+        <!-- Footer Resmi -->
+        <footer class="mt-10 pt-5 border-t border-slate-200 text-center sm:flex sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
+            <p class="font-semibold text-slate-600">&copy; 2027 DKM Masjid Jami' Al-Falah Songgom-Cibeber</p>
+            <p class="mt-1 sm:mt-0">No. ID Masjid: <span class="font-bold text-emerald-800 tabular-nums">01.4.13.03.03.000063</span></p>
+        </footer>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. KONSTANTA, LINK GOOGLE SHEETS CSV & DATA FALLBACK
+        // =========================================================================
+        const CSV_URL_KEUANGAN = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQnad2x_YFiab_tJoO4qOOnOq8R-QBnqfM_-Cd00xC-mZXYxVWN2E2YzFNWorG8n5BPyCd0RIh1P0Rv/pub?gid=0&single=true&output=csv';
+        const CSV_URL_JUMAT = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQnad2x_YFiab_tJoO4qOOnOq8R-QBnqfM_-Cd00xC-mZXYxVWN2E2YzFNWorG8n5BPyCd0RIh1P0Rv/pub?gid=1&single=true&output=csv';
+        const CSV_URL_PENGAJIAN = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQnad2x_YFiab_tJoO4qOOnOq8R-QBnqfM_-Cd00xC-mZXYxVWN2E2YzFNWorG8n5BPyCd0RIh1P0Rv/pub?gid=2&single=true&output=csv';
+
+        const JADWAL_SHOLAT = [
+            { name: 'Subuh', time: '04:22' },
+            { name: 'Dzuhur', time: '11:55' },
+            { name: 'Ashar', time: '15:19' },
+            { name: 'Maghrib', time: '18:04' },
+            { name: 'Isya', time: '19:18' },
+        ];
+
+        const PENGURUS_DKM = [
+            { jabatan: 'Ketua DKM', nama: 'H. Asep Saepudin', kontak: '0812-2233-4455' },
+            { jabatan: 'Sekretaris', nama: 'Ust. Ridwan Hidayat', kontak: '0857-9876-5432' },
+            { jabatan: 'Bendahara', nama: 'Bpk. Deden Kurniawan', kontak: '0813-4567-8910' },
+            { jabatan: 'Seksi Ibadah & Dakwah', nama: 'Ust. H. Ahmad Fauzi', kontak: '0821-3344-5566' },
+            { jabatan: 'Seksi Pembangunan', nama: 'H. Cecep Supriadi', kontak: '0812-8877-6655' },
+            { jabatan: 'Seksi Sosial & ZIS', nama: 'Bpk. Hendra Gunawan', kontak: '0852-1122-3344' },
+        ];
+
+        function getFallbackData() {
+            return {
+                transaksi: [
+                    { id: 1, tanggal: '2026-12-04', keterangan: 'Kotak infaq sholat Jumat minggu ke-1', kategori: 'Infaq Jumat', jenis: 'Pemasukan', nominal: 1850000 },
+                    { id: 2, tanggal: '2026-12-06', keterangan: 'Token listrik utama & sound system', kategori: 'Listrik & Air', jenis: 'Pengeluaran', nominal: 450000 },
+                    { id: 3, tanggal: '2026-12-11', keterangan: 'Kotak infaq sholat Jumat minggu ke-2', kategori: 'Infaq Jumat', jenis: 'Pemasukan', nominal: 2150000 },
+                    { id: 4, tanggal: '2026-12-14', keterangan: 'Donasi Hamba Allah renovasi tempat wudhu', kategori: 'Donasi Pembangunan', jenis: 'Pemasukan', nominal: 3000000 },
+                    { id: 5, tanggal: '2026-12-18', keterangan: 'Pembelian alat kebersihan & pewangi karpet', kategori: 'Kebersihan & Perawatan', jenis: 'Pengeluaran', nominal: 325000 },
+                    { id: 6, tanggal: '2026-12-25', keterangan: 'Konsumsi pengajian Senin malam Selasa', kategori: 'Kajian & Kegiatan', jenis: 'Pengeluaran', nominal: 275000 },
+                ],
+                jumat: [
+                    { id: 101, tanggal: '2027-01-01', khatib: 'K.H. Muhamad Nasir', imam: 'Ust. H. Ahmad Fauzi', muadzin: 'Sdr. Iqbal Maulana', bilal: 'Bpk. Ujang Suryana' },
+                    { id: 102, tanggal: '2027-01-08', khatib: 'Ust. H. Ahmad Fauzi', imam: 'Ust. Ridwan Hidayat', muadzin: 'Sdr. Rizki Ramadhan', bilal: 'Bpk. Tata Sunarta' },
+                ],
+                pengajian: [
+                    { id: 201, hariTanggal: 'Senin Malam Selasa, 4 Januari 2027', waktu: "Ba'da Maghrib", kitabMateri: 'Kitab Riyadush Shalihin — Bab Keikhlasan', penceramah: 'K.H. Muhamad Nasir', tempat: 'Ruang Utama Masjid Jami\' Al-Falah' },
+                    { id: 202, hariTanggal: 'Senin Malam Selasa, 11 Januari 2027', waktu: "Ba'da Isya", kitabMateri: 'Fiqih Ibadah Sehari-hari & Tahsin', penceramah: 'Ust. H. Ahmad Fauzi', tempat: 'Ruang Utama Masjid Jami\' Al-Falah' },
+                ]
+            };
+        }
+
+        let appData = getFallbackData();
+        let syncStatus = { kas: false, jumat: false, pengajian: false, lastUpdated: null };
+        let currentTxFilter = 'semua';
+        let currentCatFilter = 'semua';
+        let currentTxSearch = '';
+        let financeChart = null;
+
+        // =========================================================================
+        // 2. UTILITAS
+        // =========================================================================
+        function formatRupiah(angka) {
+            return 'Rp ' + Number(angka || 0).toLocaleString('id-ID');
+        }
+
+        function formatTanggalIndo(strDate) {
+            if (!strDate) return '-';
+            if (/^\d{4}-\d{2}-\d{2}$/.test(strDate.trim())) {
+                const d = new Date(strDate.trim() + 'T00:00:00');
+                if (!isNaN(d)) {
+                    return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+                }
+            }
+            return strDate;
+        }
+
+        function formatTanggalSingkat(strDate) {
+            if (!strDate) return '-';
+            if (/^\d{4}-\d{2}-\d{2}$/.test(strDate.trim())) {
+                const d = new Date(strDate.trim() + 'T00:00:00');
+                if (!isNaN(d)) {
+                    return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+                }
+            }
+            return strDate;
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bg = type === 'success' ? 'bg-emerald-800' : type === 'error' ? 'bg-rose-600' : 'bg-slate-800';
+            toast.className = `${bg} text-white px-4 py-3 rounded-2xl shadow-lg text-sm font-medium flex items-center gap-2.5 pointer-events-auto transition-all duration-300 translate-x-4 opacity-0`;
+            toast.innerHTML = `<i data-lucide="${type === 'success' ? 'check-circle-2' : 'info'}" class="w-4 h-4 shrink-0"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            lucide.createIcons({ nodes: [toast] });
+            requestAnimationFrame(() => toast.classList.remove('translate-x-4', 'opacity-0'));
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-x-4');
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // Parser CSV yang mendukung quoted fields & koma di dalam tanda kutip
+        function parseCSVLine(line) {
+            const result = [];
+            let current = '';
+            let inQuotes = false;
+            for (let i = 0; i < line.length; i++) {
+                const ch = line[i];
+                if (ch === '"') {
+                    if (inQuotes && line[i + 1] === '"') {
+                        current += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (ch === ',' && !inQuotes) {
+                    result.push(current.trim());
+                    current = '';
+                } else {
+                    current += ch;
+                }
+            }
+            result.push(current.trim());
+            return result;
+        }
+
+        // =========================================================================
+        // 3. SINKRONISASI GOOGLE SHEETS CSV (AUTO-FETCH)
+        // =========================================================================
+        async function fetchCSVText(url) {
+            const sep = url.includes('?') ? '&' : '?';
+            const res = await fetch(`${url}${sep}t=${Date.now()}`);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            return await res.text();
+        }
+
+        async function fetchKeuanganCSV() {
+            try {
+                const text = await fetchCSVText(CSV_URL_KEUANGAN);
+                const lines = text.split(/\r?\n/).filter(l => l.trim());
+                const parsed = [];
+                for (let i = 1; i < lines.length; i++) {
+                    const cols = parseCSVLine(lines[i]);
+                    // Hanya baca kolom A-E (Tanggal, Keterangan, Kategori, Jenis, Nominal)
+                    if (cols.length < 5) continue;
+                    const tanggal = (cols[0] || '').trim();
+                    const keterangan = (cols[1] || '').trim();
+                    const kategori = (cols[2] || '').trim();
+                    const jenisRaw = (cols[3] || '').trim();
+                    const nominalRaw = (cols[4] || '').trim();
+
+                    if (!tanggal && !keterangan && !nominalRaw) continue;
+                    const jenis = jenisRaw.toLowerCase().includes('keluar') ? 'Pengeluaran' : 'Pemasukan';
+                    // Bersihkan format Rp / titik / koma pada kolom Nominal
+                    const nominal = parseInt(String(nominalRaw).replace(/[^0-9]/g, ''), 10) || 0;
+                    if (!nominal) continue;
+
+                    parsed.push({
+                        id: i,
+                        tanggal: tanggal || '-',
+                        keterangan: keterangan || '-',
+                        kategori: kategori || 'Lainnya',
+                        jenis,
+                        nominal
+                    });
+                }
+                if (parsed.length > 0) {
+                    appData.transaksi = parsed;
+                    syncStatus.kas = true;
+                    return true;
+                }
+            } catch (e) {}
+            syncStatus.kas = false;
+            return false;
+        }
+
+        async function fetchJumatCSV() {
+            try {
+                const text = await fetchCSVText(CSV_URL_JUMAT);
+                const lines = text.split(/\r?\n/).filter(l => l.trim());
+                const parsed = [];
+                for (let i = 1; i < lines.length; i++) {
+                    const cols = parseCSVLine(lines[i]);
+                    if (cols.length < 5) continue;
+                    const tanggal = (cols[0] || '').trim();
+                    const khatib = (cols[1] || '').trim();
+                    const imam = (cols[2] || '').trim();
+                    const muadzin = (cols[3] || '').trim();
+                    const bilal = (cols[4] || '').trim();
+                    if (!tanggal && !khatib && !imam) continue;
+                    parsed.push({
+                        id: i,
+                        tanggal: tanggal || '-',
+                        khatib: khatib || '-',
+                        imam: imam || '-',
+                        muadzin: muadzin || '-',
+                        bilal: bilal || '-'
+                    });
+                }
+                if (parsed.length > 0) {
+                    appData.jumat = parsed;
+                    syncStatus.jumat = true;
+                    return true;
+                }
+            } catch (e) {}
+            syncStatus.jumat = false;
+            return false;
+        }
+
+        async function fetchPengajianCSV() {
+            try {
+                const text = await fetchCSVText(CSV_URL_PENGAJIAN);
+                const lines = text.split(/\r?\n/).filter(l => l.trim());
+                const parsed = [];
+                for (let i = 1; i < lines.length; i++) {
+                    const cols = parseCSVLine(lines[i]);
+                    if (cols.length < 4) continue;
+                    // Kolom A-E: HariTanggal, Waktu, KitabMateri, Penceramah, Tempat
+                    const hariTanggal = (cols[0] || '').trim();
+                    const waktu = (cols[1] || '').trim();
+                    const kitabMateri = (cols[2] || '').trim();
+                    const penceramah = (cols[3] || '').trim();
+                    const tempat = (cols[4] || '').trim();
+                    if (!hariTanggal && !kitabMateri && !penceramah) continue;
+                    parsed.push({
+                        id: i,
+                        hariTanggal: hariTanggal || '-',
+                        waktu: waktu || "Ba'da Maghrib",
+                        kitabMateri: kitabMateri || '-',
+                        penceramah: penceramah || '-',
+                        tempat: tempat || "Masjid Jami' Al-Falah"
+                    });
+                }
+                if (parsed.length > 0) {
+                    appData.pengajian = parsed;
+                    syncStatus.pengajian = true;
+                    return true;
+                }
+            } catch (e) {}
+            syncStatus.pengajian = false;
+            return false;
+        }
+
+        function updateSyncBadges() {
+            const count = [syncStatus.kas, syncStatus.jumat, syncStatus.pengajian].filter(Boolean).length;
+            const timeStr = syncStatus.lastUpdated
+                ? syncStatus.lastUpdated.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' WIB'
+                : '-';
+
+            const dot = document.getElementById('connection-dot');
+            const text = document.getElementById('connection-status-text');
+            const mobileText = document.getElementById('mobile-sync-text');
+            const headerStatus = document.getElementById('header-sync-status');
+
+            if (count > 0) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0 animate-pulse';
+                text.textContent = 'Data Terbaru • Online';
+                mobileText.textContent = `Online • Update ${timeStr}`;
+                headerStatus.textContent = `Data terbaru aktif • Update terakhir: ${timeStr}`;
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-gold-400 shrink-0';
+                text.textContent = 'Mode Data Cadangan (Offline)';
+                mobileText.textContent = 'Mode Offline / Data Cadangan';
+                headerStatus.textContent = 'Gagal memuat data terbaru, menampilkan data cadangan sementara.';
+            }
+
+            document.getElementById('last-updated-sidebar').textContent = `Update terakhir: ${timeStr}`;
+            document.getElementById('last-updated-info').textContent = `Pembaruan terakhir: ${timeStr}`;
+            document.getElementById('keu-source-label').textContent = syncStatus.kas ? 'Status: Data Terbaru' : 'Status: Data Cadangan Lokal';
+
+            const jmBadge = document.getElementById('jumat-source-badge');
+            jmBadge.textContent = syncStatus.jumat ? 'Terbaru' : 'Cadangan';
+            jmBadge.className = syncStatus.jumat
+                ? 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800'
+                : 'text-[10px] font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+
+            const pgjBadge = document.getElementById('pengajian-source-badge');
+            pgjBadge.textContent = syncStatus.pengajian ? 'Terbaru' : 'Cadangan';
+            pgjBadge.className = syncStatus.pengajian
+                ? 'text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800'
+                : 'text-[10px] font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+        }
+
+        async function syncAllSheets(showNotif = false) {
+            const icons = document.querySelectorAll('.sync-icon');
+            icons.forEach(i => i.classList.add('animate-spin'));
+
+            await Promise.all([fetchKeuanganCSV(), fetchJumatCSV(), fetchPengajianCSV()]);
+            syncStatus.lastUpdated = new Date();
+
+            icons.forEach(i => i.classList.remove('animate-spin'));
+            updateSyncBadges();
+            renderAll();
+
+            if (showNotif) {
+                const count = [syncStatus.kas, syncStatus.jumat, syncStatus.pengajian].filter(Boolean).length;
+                if (count > 0) showToast('Data terbaru berhasil diperbarui.');
+                else showToast('Gagal memperbarui data. Menampilkan data cadangan.', 'error');
+            }
+        }
+
+        // =========================================================================
+        // 4. NAVIGASI & SIDEBAR
+        // =========================================================================
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            const target = document.getElementById(`tab-${tabName}`);
+            if (target) target.classList.add('active');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === tabName;
+                if (isActive) {
+                    btn.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-emerald-800/90 text-white border border-emerald-700/60 shadow-sm';
+                    const ic = btn.querySelector('svg, i');
+                    if (ic) ic.classList.add('text-gold-400');
+                } else {
+                    btn.className = 'nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-emerald-200 hover:bg-emerald-900/70 hover:text-white transition-all border border-transparent';
+                    const ic = btn.querySelector('svg, i');
+                    if (ic) ic.classList.remove('text-gold-400');
+                }
+            });
+
+            closeMobileSidebar();
+            if (tabName === 'keuangan') setTimeout(renderChart, 50);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function openMobileSidebar() {
+            document.getElementById('sidebar').classList.remove('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.remove('hidden');
+        }
+        function closeMobileSidebar() {
+            document.getElementById('sidebar').classList.add('-translate-x-full');
+            document.getElementById('sidebar-overlay').classList.add('hidden');
+        }
+
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+        document.getElementById('mobile-menu-btn').addEventListener('click', openMobileSidebar);
+        document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
+        document.getElementById('sidebar-overlay').addEventListener('click', closeMobileSidebar);
+
+        // =========================================================================
+        // 5. JAM REAL-TIME & JADWAL SHOLAT
+        // =========================================================================
+        function updateClockAndPrayer() {
+            const now = new Date();
+            document.getElementById('live-clock').textContent = now.toLocaleTimeString('id-ID', {
+                hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+            });
+            document.getElementById('live-date').textContent = now.toLocaleDateString('id-ID', {
+                weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+            });
+
+            const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+            let nextPrayer = null;
+            let minDiff = Infinity;
+
+            const items = JADWAL_SHOLAT.map(p => {
+                const [h, m] = p.time.split(':').map(Number);
+                let diff = h * 3600 + m * 60 - nowSec;
+                if (diff < 0) diff += 86400;
+                if (diff < minDiff) {
+                    minDiff = diff;
+                    nextPrayer = p;
+                }
+                return { ...p, diff };
+            });
+
+            if (nextPrayer) {
+                document.getElementById('next-prayer-name').textContent = nextPrayer.name;
+                const hh = String(Math.floor(minDiff / 3600)).padStart(2, '0');
+                const mm = String(Math.floor((minDiff % 3600) / 60)).padStart(2, '0');
+                const ss = String(minDiff % 60).padStart(2, '0');
+                document.getElementById('next-prayer-countdown').textContent = `${hh}:${mm}:${ss}`;
+            }
+
+            document.getElementById('prayer-grid').innerHTML = items.map(p => {
+                const active = nextPrayer && p.name === nextPrayer.name;
+                return `
+                    <div class="rounded-2xl p-4 text-center border transition ${
+                        active ? 'bg-emerald-800 text-white border-emerald-700 shadow-md ring-2 ring-gold-400/50' : 'bg-cream text-slate-700 border-slate-100'
+                    }">
+                        <p class="text-xs font-semibold ${active ? 'text-gold-200' : 'text-slate-500'}">${p.name}</p>
+                        <p class="text-xl font-extrabold mt-1 tabular-nums ${active ? 'text-white' : 'text-emerald-900'}">${p.time}</p>
+                        ${active ? '<span class="inline-block mt-1 text-[10px] px-2 py-0.5 rounded-full bg-gold-500/25 text-gold-100 font-semibold">Berikutnya</span>' : '<span class="inline-block mt-1 text-[10px] text-slate-400">WIB</span>'}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 6. KEUANGAN & KAS (READ-ONLY)
+        // =========================================================================
+        function updateCategoryFilterOptions() {
+            const select = document.getElementById('tx-category-filter');
+            const cats = [...new Set(appData.transaksi.map(t => t.kategori))].sort();
+            const cur = select.value;
+            select.innerHTML = `<option value="semua">Semua Kategori</option>` + cats.map(c => `<option value="${c}">${c}</option>`).join('');
+            if (cats.includes(cur)) select.value = cur;
+        }
+
+        function hitungRingkasan() {
+            let masuk = 0, keluar = 0;
+            appData.transaksi.forEach(t => {
+                if (t.jenis === 'Pemasukan') masuk += Number(t.nominal) || 0;
+                else keluar += Number(t.nominal) || 0;
+            });
+            return { masuk, keluar, saldo: masuk - keluar };
+        }
+
+        function renderKeuangan() {
+            const sum = hitungRingkasan();
+            document.getElementById('dash-saldo').textContent = formatRupiah(sum.saldo);
+            document.getElementById('dash-pemasukan').textContent = formatRupiah(sum.masuk);
+            document.getElementById('dash-pengeluaran').textContent = formatRupiah(sum.keluar);
+            document.getElementById('keu-saldo-total').textContent = formatRupiah(sum.saldo);
+            document.getElementById('keu-total-masuk').textContent = formatRupiah(sum.masuk);
+            document.getElementById('keu-total-keluar').textContent = formatRupiah(sum.keluar);
+
+            updateCategoryFilterOptions();
+
+            const filtered = [...appData.transaksi]
+                .filter(t => {
+                    const matchJenis = currentTxFilter === 'semua' || t.jenis === currentTxFilter;
+                    const matchCat = currentCatFilter === 'semua' || t.kategori === currentCatFilter;
+                    const q = currentTxSearch.toLowerCase();
+                    const matchSearch = !q || t.keterangan.toLowerCase().includes(q) || t.kategori.toLowerCase().includes(q);
+                    return matchJenis && matchCat && matchSearch;
+                });
+
+            const tbody = document.getElementById('tx-table-body');
+            const empty = document.getElementById('tx-empty-state');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = '';
+                empty.classList.remove('hidden');
+            } else {
+                empty.classList.add('hidden');
+                tbody.innerHTML = filtered.map(t => {
+                    const isMasuk = t.jenis === 'Pemasukan';
+                    return `
+                        <tr class="hover:bg-slate-50/80 transition">
+                            <td class="py-3.5 px-4 text-xs text-slate-500 whitespace-nowrap">${formatTanggalSingkat(t.tanggal)}</td>
+                            <td class="py-3.5 px-4">
+                                <div class="font-semibold text-slate-800 text-sm">${t.keterangan}</div>
+                                <span class="inline-block mt-0.5 text-[11px] px-2 py-0.5 rounded-full font-medium ${isMasuk ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-700'}">${t.kategori}</span>
+                            </td>
+                            <td class="py-3.5 px-4 text-right font-bold tabular-nums whitespace-nowrap ${isMasuk ? 'text-emerald-700' : 'text-rose-600'}">
+                                ${isMasuk ? '+' : '-'} ${formatRupiah(t.nominal)}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+
+            if (document.getElementById('tab-keuangan').classList.contains('active')) renderChart();
+        }
+
+        function renderChart() {
+            const canvas = document.getElementById('finance-chart');
+            if (!canvas) return;
+            const sum = hitungRingkasan();
+            if (financeChart) financeChart.destroy();
+            financeChart = new Chart(canvas, {
+                type: 'bar',
+                data: {
+                    labels: ['Total Pemasukan', 'Total Pengeluaran', 'Saldo Akhir'],
+                    datasets: [{
+                        data: [sum.masuk, sum.keluar, Math.max(0, sum.saldo)],
+                        backgroundColor: ['#047857', '#e11d48', '#d97706'],
+                        borderRadius: 10,
+                        barThickness: 48
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: ctx => formatRupiah(ctx.raw) } }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: v => 'Rp ' + (v >= 1000000 ? (v / 1000000).toFixed(1) + ' jt' : (v / 1000).toFixed(0) + ' rb'),
+                                font: { size: 11 }
+                            },
+                            grid: { color: '#f1f5f9' }
+                        },
+                        x: { grid: { display: false }, ticks: { font: { size: 12, weight: '600' } } }
+                    }
+                }
+            });
+        }
+
+        document.querySelectorAll('.tx-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                currentTxFilter = btn.dataset.filter;
+                document.querySelectorAll('.tx-filter-btn').forEach(b => {
+                    b.className = 'tx-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+                });
+                btn.className = 'tx-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-800 shadow-sm transition';
+                renderKeuangan();
+            });
+        });
+        document.getElementById('tx-category-filter').addEventListener('change', e => { currentCatFilter = e.target.value; renderKeuangan(); });
+        document.getElementById('tx-search').addEventListener('input', e => { currentTxSearch = e.target.value; renderKeuangan(); });
+
+        // =========================================================================
+        // 7. JADWAL JUMAT (READ-ONLY)
+        // =========================================================================
+        function renderJumat() {
+            const list = [...appData.jumat];
+            const container = document.getElementById('list-jumat');
+            const highlight = document.getElementById('dash-jumat-highlight');
+
+            if (list.length === 0) {
+                container.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-sm text-slate-400 border border-slate-100">Belum ada jadwal petugas Jumat.</div>';
+                highlight.innerHTML = '<p class="text-sm text-slate-400">Belum ada jadwal Jumat.</p>';
+                return;
+            }
+
+            const first = list[0];
+            highlight.innerHTML = `
+                <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-4 h-full flex flex-col justify-between">
+                    <div class="flex items-center gap-2 text-emerald-900 font-bold text-sm mb-3">
+                        <i data-lucide="calendar" class="w-4 h-4 text-emerald-700"></i>
+                        ${formatTanggalIndo(first.tanggal)}
+                    </div>
+                    <div class="grid grid-cols-2 gap-3 text-sm">
+                        <div class="bg-white rounded-xl p-3 border border-emerald-100/70"><p class="text-[11px] text-slate-500">Khatib</p><p class="font-bold text-slate-800 truncate">${first.khatib}</p></div>
+                        <div class="bg-white rounded-xl p-3 border border-emerald-100/70"><p class="text-[11px] text-slate-500">Imam</p><p class="font-bold text-slate-800 truncate">${first.imam}</p></div>
+                        <div class="bg-white rounded-xl p-3 border border-emerald-100/70"><p class="text-[11px] text-slate-500">Muadzin</p><p class="font-bold text-slate-800 truncate">${first.muadzin}</p></div>
+                        <div class="bg-white rounded-xl p-3 border border-emerald-100/70"><p class="text-[11px] text-slate-500">Bilal</p><p class="font-bold text-slate-800 truncate">${first.bilal}</p></div>
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = list.map(j => `
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-bold mb-3">
+                        <i data-lucide="calendar" class="w-3.5 h-3.5"></i> ${formatTanggalIndo(j.tanggal)}
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                        <div class="bg-cream p-2.5 rounded-xl border border-slate-100"><span class="text-slate-500 block text-[11px]">Khatib</span><strong class="text-slate-800 text-sm">${j.khatib}</strong></div>
+                        <div class="bg-cream p-2.5 rounded-xl border border-slate-100"><span class="text-slate-500 block text-[11px]">Imam</span><strong class="text-slate-800 text-sm">${j.imam}</strong></div>
+                        <div class="bg-cream p-2.5 rounded-xl border border-slate-100"><span class="text-slate-500 block text-[11px]">Muadzin</span><strong class="text-slate-800 text-sm">${j.muadzin}</strong></div>
+                        <div class="bg-cream p-2.5 rounded-xl border border-slate-100"><span class="text-slate-500 block text-[11px]">Bilal</span><strong class="text-slate-800 text-sm">${j.bilal}</strong></div>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons({ nodes: [container, highlight] });
+        }
+
+        // =========================================================================
+        // 8. PENGAJIAN RUTINAN SENIN MALAM SELASA (READ-ONLY)
+        // =========================================================================
+        function renderPengajian() {
+            const list = [...appData.pengajian];
+            const container = document.getElementById('list-pengajian');
+            const highlight = document.getElementById('dash-pengajian-highlight');
+
+            if (list.length === 0) {
+                container.innerHTML = '<div class="bg-white rounded-2xl p-6 text-center text-sm text-slate-400 border border-slate-100">Belum ada jadwal pengajian Senin malam Selasa.</div>';
+                highlight.innerHTML = '<p class="text-sm text-slate-400">Belum ada jadwal pengajian.</p>';
+                return;
+            }
+
+            const first = list[0];
+            highlight.innerHTML = `
+                <div class="bg-warm border border-gold-200 rounded-2xl p-4 h-full flex flex-col justify-between">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                            <span class="inline-flex items-center gap-1.5 text-emerald-900 font-bold text-sm">
+                                <i data-lucide="calendar" class="w-4 h-4 text-gold-600"></i>
+                                ${formatTanggalIndo(first.hariTanggal)}
+                            </span>
+                            <span class="px-2.5 py-0.5 rounded-full bg-gold-100 text-gold-600 text-[11px] font-bold shrink-0">${first.waktu}</span>
+                        </div>
+                        <h4 class="font-bold text-slate-800 text-base">${first.kitabMateri}</h4>
+                        <p class="text-sm text-emerald-800 font-semibold mt-1 flex items-center gap-1.5">
+                            <i data-lucide="mic" class="w-4 h-4 text-gold-600"></i> ${first.penceramah}
+                        </p>
+                    </div>
+                    ${first.tempat ? `<p class="text-xs text-slate-600 mt-3 pt-2.5 border-t border-gold-200/70 flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-gold-600"></i>${first.tempat}</p>` : ''}
+                </div>
+            `;
+
+            container.innerHTML = list.map(p => `
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+                    <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-warm border border-gold-200 text-emerald-900 text-xs font-bold">
+                            <i data-lucide="calendar" class="w-3.5 h-3.5 text-gold-600"></i> ${formatTanggalIndo(p.hariTanggal)}
+                        </span>
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-[11px] font-bold">${p.waktu}</span>
+                    </div>
+                    <h4 class="font-bold text-slate-800 text-sm">${p.kitabMateri}</h4>
+                    <p class="text-xs text-emerald-800 font-semibold mt-1.5 flex items-center gap-1.5">
+                        <i data-lucide="mic" class="w-3.5 h-3.5 text-gold-600"></i> ${p.penceramah}
+                    </p>
+                    ${p.tempat ? `<p class="text-xs text-slate-500 mt-1.5 flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i>${p.tempat}</p>` : ''}
+                </div>
+            `).join('');
+            lucide.createIcons({ nodes: [container, highlight] });
+        }
+
+        // =========================================================================
+        // 9. PENGURUS & SALIN CLIPBOARD
+        // =========================================================================
+        function renderPengurus() {
+            const grid = document.getElementById('pengurus-grid');
+            grid.innerHTML = PENGURUS_DKM.map(p => `
+                <div class="border border-slate-100 bg-cream rounded-2xl p-4 flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-900 flex items-center justify-center font-bold text-sm shrink-0">
+                        ${p.nama.split(' ').map(n => n[0]).slice(0, 2).join('')}
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-[11px] font-semibold text-emerald-700 uppercase tracking-wider truncate">${p.jabatan}</p>
+                        <p class="font-bold text-slate-800 text-sm truncate">${p.nama}</p>
+                        <p class="text-xs text-slate-500 flex items-center gap-1 mt-0.5"><i data-lucide="phone" class="w-3 h-3"></i> ${p.kontak}</p>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons({ nodes: [grid] });
+        }
+
+        function copyText(text, successMsg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg);
+            } catch (e) {
+                showToast('Gagal menyalin teks.', 'error');
+            }
+            document.body.removeChild(ta);
+        }
+
+        document.getElementById('copy-norek-btn').addEventListener('click', () => {
+            const text = document.getElementById('norek-text').textContent.replace(/\s+/g, '');
+            copyText(text, 'Nomor rekening BSI berhasil disalin!');
+        });
+
+        document.getElementById('copy-noid-btn').addEventListener('click', () => {
+            const text = document.getElementById('noid-text').textContent.trim();
+            copyText(text, 'No. ID Masjid berhasil disalin!');
+        });
+
+        // =========================================================================
+        // 10. INISIALISASI
+        // =========================================================================
+        function renderAll() {
+            renderKeuangan();
+            renderJumat();
+            renderPengajian();
+            renderPengurus();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateClockAndPrayer();
+            setInterval(updateClockAndPrayer, 1000);
+            renderAll();
+            lucide.createIcons();
+            syncAllSheets(false);
+        });
+    </script>
+</body>
+</html>
